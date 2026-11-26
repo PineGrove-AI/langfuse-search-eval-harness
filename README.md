@@ -1,0 +1,56 @@
+# AI search test harness
+
+Tests an AI search service with a set of questions and their expected results, and records every run in Langfuse so you can compare quality over time.
+
+The service must accept `POST {"query": "..."}` and answer with its intent and a ranked list of tables, as described in [harness/README.md](harness/README.md). A question passes when an expected table code lands in the top N.
+
+- `langfuse/` is the platform: a local Langfuse in Docker, where runs are stored and compared.
+  - In theory, everything can be done here, directly using the Langfuse UI
+- `harness/` is the (optional) CLI
+  - The CLI can be used to import questions into Langfuse, and to execute test runs in Langfuse via the command line, which is helpful for AI agents.
+
+## Setup
+
+Requires Docker.
+
+1. Copy `.env.example` to `.env`. Set `SEARCH_API_URL` (and optionally `SEARCH_API_HEALTH_URL` and `SEARCH_API_NAME`) to the service you want to test, or set `target` in `config.json` instead. If the service has a login, fill in `SEARCH_API_USER` and `SEARCH_API_PASSWORD`.
+2. Run `docker compose up -d`, which spins up Langfuse at <http://localhost:3100>; log in as `admin@example.com` / `ai-search-tests`.
+3. (Optional) Run `./search-test sync-dataset` to load initial test questions (CSV in this repo) into Langfuse.
+
+On Windows, use `.\search-test.ps1` instead of `./search-test`.
+
+## Run tests
+
+Tests can be run in two ways; either from the Langfuse UI, or via the CLI.
+
+### Langfuse UI
+
+To start a run from the Langfuse UI, open **Datasets → search-eval → Start Experiment → Custom Experiment** and set the webhook URL to `http://harness-serve/run`.
+This allows a langfuse experiment to run a test, using the operations provided by the test harness.
+
+### Test runs from CLI
+
+```bash
+./search-test run --questions 10 --sample   # quick check
+./search-test run                            # all questions
+```
+
+Each run prints a report and a link to it in Langfuse. To compare runs, open **Evaluation → Experiments** in Langfuse and select several. Each run records which version of the service it tested.
+
+## Configuration
+
+- `.env`: the search service's login, and optionally its address (which overrides `target` in `config.json`).
+- `config.json`: which search service to test (`target`), the pass criterion and parallelism (`run`), and how to reach Langfuse.
+
+The local Langfuse has a fixed login and keys. It only listens on this machine, so they aren't secrets.
+
+`./search-test` picks up changes on its own. For the webhook server, run `docker compose up -d --force-recreate harness-serve`.
+
+## Change the questions
+
+Edit `harness/datasets/search-eval.csv`, then run `./search-test sync-dataset`.
+
+## More
+
+- [harness/README.md](harness/README.md): all flags, the config, and how UI-started runs work.
+- [langfuse/README.md](langfuse/README.md): stopping, resetting and upgrading Langfuse.

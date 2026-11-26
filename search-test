@@ -1,0 +1,4 @@
+#!/bin/sh
+# Run the test harness CLI in a one-off container: ./search-test <command> [options]
+# Rebuilds the image first, so changes to harness/ always take effect.
+cd "$(dirname "$0")" >/dev/null && exec docker compose run --rm --build --quiet-build harness "$@"

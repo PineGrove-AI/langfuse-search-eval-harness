@@ -1,0 +1,41 @@
+# Both halves in one compose project:
+#   langfuse/  the platform (included as-is)
+#   harness/   the test CLI, plus its webhook server for runs started from the UI
+#
+#   docker compose up -d     starts Langfuse and harness-serve
+#   ./search-test <command>  runs the CLI in a one-off container
+#
+# Settings are in config.json; the search service's login is in .env.
+name: ai-search-test-harness
+
+include:
+  - path:
+      - langfuse/docker-compose.yml
+      - langfuse/docker-compose.local.yml
+
+x-harness: &harness
+  build: harness
+  env_file:
+    - path: .env
+      required: false
+  volumes:
+    - ./config.json:/config.json:ro
+    - ./harness/datasets:/app/datasets:ro
+
+services:
+  # One-off CLI runs; not started by `up` (see ./search-test).
+  harness:
+    <<: *harness
+    profiles: [cli]
+
+  # Webhook for "Start Experiment" in the Langfuse UI. No published port: only
+  # Langfuse, on the compose network, can reach it.
+  harness-serve:
+    <<: *harness
+    # Port 80: Langfuse only accepts webhook URLs on 80 or 443.
+    command: [serve, --host, 0.0.0.0, --port, "80"]
+    environment:
+      WEBHOOK_HOST: harness-serve
+    depends_on: [langfuse-web]
+    # Restarts until Langfuse is up and accepting connections.
+    restart: unless-stopped

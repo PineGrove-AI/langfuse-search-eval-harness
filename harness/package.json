@@ -1,0 +1,24 @@
+{
+  "name": "ai-search-test-harness",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.10.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "h": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@langfuse/client": "^6.0.2",
+    "@langfuse/otel": "^6.0.2",
+    "@langfuse/tracing": "^6.0.2",
+    "@opentelemetry/sdk-node": "^0.300.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

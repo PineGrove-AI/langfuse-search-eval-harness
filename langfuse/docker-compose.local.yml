@@ -1,0 +1,50 @@
+# Local overrides on top of the upstream docker-compose.yml (kept verbatim, so
+# upgrading is just re-downloading it). See README.md.
+#
+# This Langfuse is local only: the web UI (3100) and MinIO (9190) are published
+# on 127.0.0.1, and Postgres, Redis, ClickHouse and the worker stay inside the
+# compose network. So it runs on the upstream file's built-in secrets, with a
+# fixed login and project keys (the harness has the same keys in config.json).
+# Don't expose it beyond this machine like this.
+#
+# Webhooks may call harness-serve, the harness's webhook server on the compose
+# network. The default outbound policy blocks private addresses.
+x-local-env: &local-env
+  NEXTAUTH_URL: http://localhost:${LANGFUSE_PORT:-3100}
+  LANGFUSE_WEBHOOK_ALLOWED_HOSTS: harness-serve
+  # harness-serve resolves to a private compose-network address, which webhooks
+  # are otherwise refused; a whitelisted host skips that IP check.
+  LANGFUSE_WEBHOOK_WHITELISTED_HOST: harness-serve
+  TELEMETRY_ENABLED: "false"
+
+services:
+  langfuse-web:
+    ports: !override
+      - 127.0.0.1:${LANGFUSE_PORT:-3100}:3000
+    environment:
+      <<: *local-env
+      LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://localhost:${MINIO_PORT:-9190}
+      # v4 writes only to the events tables; point the UI's tracing views at them too.
+      LANGFUSE_ENABLE_EVENTS_TABLE_UI: "true"
+      # Created on first start.
+      LANGFUSE_INIT_ORG_ID: local
+      LANGFUSE_INIT_ORG_NAME: Local
+      LANGFUSE_INIT_PROJECT_ID: ai-search-tests
+      LANGFUSE_INIT_PROJECT_NAME: AI search tests
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: pk-lf-local-ai-search-tests
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: sk-lf-local-ai-search-tests
+      LANGFUSE_INIT_USER_EMAIL: admin@example.com
+      LANGFUSE_INIT_USER_NAME: Local admin
+      LANGFUSE_INIT_USER_PASSWORD: ai-search-tests
+  langfuse-worker:
+    ports: !reset []
+    environment: *local-env
+  minio:
+    ports: !override
+      - 127.0.0.1:${MINIO_PORT:-9190}:9000
+  clickhouse:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  postgres:
+    ports: !reset []

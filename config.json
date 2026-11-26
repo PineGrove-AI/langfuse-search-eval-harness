@@ -1,0 +1,17 @@
+{
+  "target": {
+    "name": "local",
+    "searchUrl": "http://host.docker.internal:8000/api/search",
+    "healthUrl": "http://host.docker.internal:8000/health"
+  },
+  "run": {
+    "topN": 3,
+    "concurrency": 3
+  },
+  "langfuse": {
+    "url": "http://langfuse-web:3000",
+    "publicUrl": "http://localhost:3100",
+    "publicKey": "pk-lf-local-ai-search-tests",
+    "secretKey": "sk-lf-local-ai-search-tests"
+  }
+}
