@@ -13,7 +13,7 @@ The service must accept `POST {"query": "..."}` and answer with its intent and a
 
 Requires Docker.
 
-1. Copy `.env.example` to `.env`. Set `SEARCH_API_URL` (and optionally `SEARCH_API_HEALTH_URL` and `SEARCH_API_NAME`) to the service you want to test, or set `target` in `config.json` instead. If the service has a login, fill in `SEARCH_API_USER` and `SEARCH_API_PASSWORD`.
+1. Copy `.env.example` to `.env` and set `SEARCH_API_URL` to the service you want to test. If it has a login, fill in `SEARCH_API_USER` and `SEARCH_API_PASSWORD`.
 2. Run `docker compose up -d`, which spins up Langfuse at <http://localhost:3100>; log in as `admin@example.com` / `ai-search-tests`.
 3. (Optional) Run `./search-test sync-dataset` to load initial test questions (CSV in this repo) into Langfuse.
 
@@ -39,8 +39,8 @@ Each run prints a report and a link to it in Langfuse. To compare runs, open **E
 
 ## Configuration
 
-- `.env`: the search service's login, and optionally its address (which overrides `target` in `config.json`).
-- `config.json`: which search service to test (`target`), the pass criterion and parallelism (`run`), and how to reach Langfuse.
+- `.env`: the search service to test, and its login. See `.env.example` for every setting.
+- `config.json`: shared defaults that rarely need changing: the pass criterion and parallelism (`run`), and how to reach the bundled Langfuse.
 
 The local Langfuse has a fixed login and keys. It only listens on this machine, so they aren't secrets.
 

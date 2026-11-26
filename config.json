@@ -1,9 +1,4 @@
 {
-  "target": {
-    "name": "local",
-    "searchUrl": "http://host.docker.internal:8000/api/search",
-    "healthUrl": "http://host.docker.internal:8000/health"
-  },
   "run": {
     "topN": 3,
     "concurrency": 3

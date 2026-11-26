@@ -5,7 +5,7 @@
 #   docker compose up -d     starts Langfuse and harness-serve
 #   ./search-test <command>  runs the CLI in a one-off container
 #
-# Settings are in config.json; the search service's login is in .env.
+# The search service and its login are in .env; shared defaults in config.json.
 name: ai-search-test-harness
 
 include:

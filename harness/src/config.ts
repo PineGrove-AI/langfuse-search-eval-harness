@@ -1,7 +1,7 @@
 /**
- * Settings from the repository's root `config.json` (the search service under
- * test, run defaults, the Langfuse connection), plus the search service's
- * login from `.env`. Compose passes `.env` to the container and mounts
+ * The search service under test and its login, from `.env`, plus shared
+ * defaults from the repository's root `config.json` (run settings, the
+ * Langfuse connection). Compose passes `.env` to the container and mounts
  * `config.json` at `/config.json`.
  */
 
@@ -25,7 +25,6 @@ export type Config = {
 };
 
 type ConfigFile = {
-  target: { name: string; searchUrl: string; healthUrl?: string };
   run: { topN: number; concurrency: number };
   langfuse: { url: string; publicUrl?: string; publicKey?: string; secretKey?: string };
 };
@@ -40,24 +39,24 @@ function readConfigFile(): ConfigFile {
   }
 }
 
-/**
- * The service under test, with its login. SEARCH_API_NAME, SEARCH_API_URL and
- * SEARCH_API_HEALTH_URL in the environment (or .env) override `target`.
- */
+/** The service under test, with its login, from SEARCH_API_* in the environment (or .env). */
 export function loadConfig(): Config {
-  const { target, run } = readConfigFile();
+  const { run } = readConfigFile();
   const env = process.env;
-  // A service set in the environment replaces the whole target, so its health
-  // URL never pairs with config.json's.
-  const fromEnv = !!env.SEARCH_API_URL;
-  const searchUrl = fromEnv ? env.SEARCH_API_URL : target?.searchUrl;
-  if (!searchUrl) throw new Error("config.json is missing target.searchUrl (or set SEARCH_API_URL)");
+  const searchUrl = env.SEARCH_API_URL;
+  if (!searchUrl) throw new Error("SEARCH_API_URL is not set: put the search service's address in .env (see .env.example)");
+  let host: string;
+  try {
+    host = new URL(searchUrl).host;
+  } catch {
+    throw new Error(`SEARCH_API_URL is not a valid URL: ${searchUrl}`);
+  }
   const user = env.SEARCH_API_USER;
   const password = env.SEARCH_API_PASSWORD;
   return {
-    name: (fromEnv ? env.SEARCH_API_NAME : target?.name) || "target",
+    name: env.SEARCH_API_NAME || host,
     searchUrl,
-    healthUrl: (fromEnv ? env.SEARCH_API_HEALTH_URL : target?.healthUrl) || undefined,
+    healthUrl: env.SEARCH_API_HEALTH_URL || undefined,
     login: user && password ? { user, password } : undefined,
     topN: run?.topN ?? 3,
     concurrency: run?.concurrency ?? 3,

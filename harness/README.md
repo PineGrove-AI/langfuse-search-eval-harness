@@ -10,14 +10,16 @@ Run it from the project root with `./search-test <command>` (`.\search-test.ps1`
 
 ## Configuration
 
-- `../config.json`:
-  - `target`: the service under test (`searchUrl`, `healthUrl`).
+- `../.env`: the service under test.
+  - `SEARCH_API_URL` (required): its search endpoint. The harness runs in a container, so a service on your own machine is at `host.docker.internal`, not `localhost`: for example `http://host.docker.internal:8000/api/search`.
+  - `SEARCH_API_HEALTH_URL` (optional): its health endpoint.
+  - `SEARCH_API_NAME` (optional): a label for run names; defaults to the URL's host.
+  - `SEARCH_API_USER` and `SEARCH_API_PASSWORD` (optional): its login (HTTP basic auth).
+  - To use another Langfuse (e.g. Langfuse Cloud), put its `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` here; they override `config.json`.
+- `../config.json`: shared defaults.
   - `run`: the pass criterion (`topN`) and `concurrency`.
-  - `langfuse`: the addresses (`url` for the harness, `publicUrl` for links) and the local Langfuse's fixed key pair.
-- `../.env`: `SEARCH_API_USER` and `SEARCH_API_PASSWORD`, the service's login (HTTP basic auth). Leave both empty for a service without a login. `SEARCH_API_URL`, `SEARCH_API_HEALTH_URL` and `SEARCH_API_NAME` replace `target` in `config.json`, which keeps a private service's address out of the repository. To use another Langfuse (e.g. Langfuse Cloud), put its `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` here; they override `config.json`.
+  - `langfuse`: the addresses (`url` for the harness, `publicUrl` for links) and the bundled Langfuse's fixed key pair.
 - `datasets/search-eval.csv`: the questions, as `id,question,expected_1,expected_2,expected_3`. A question passes when any expected code is in the top N.
-
-The harness runs in a container, so a service running on your own machine is at `host.docker.internal`, not `localhost`: for example `http://host.docker.internal:8000/api/search`, as in the default `config.json`.
 
 ## Commands
 
@@ -45,7 +47,7 @@ Runs the dataset, records it in Langfuse, and prints a report with the run name 
 | `--questions N --sample` | N questions spread evenly across the dataset. Always use `--sample` with `--questions`: the CSV is grouped by topic, so the first N rows are a biased slice. |
 | `--top N` | Pass criterion: an expected code in the top N (default from `config.json`). |
 | `--concurrency N` | Questions in parallel. Keep it modest: every call hits the live service. |
-| `--run-name X`, `--description X` | Label the run. The default name is `<target>-<service version>-<timestamp>`. |
+| `--run-name X`, `--description X` | Label the run. The default name is `<SEARCH_API_NAME>-<service version>-<timestamp>`. |
 | `--dataset X` | Run another Langfuse dataset. |
 
 Each question prints like this:
@@ -86,7 +88,7 @@ With Node 24+ and pnpm: `pnpm install`, then `pnpm h <command>`. `.env` is read 
 
 ```
 src/cli.ts                 entry point
-src/config.ts              reads config.json and the login
+src/config.ts              reads .env and config.json
 src/client.ts              the only code that knows the service's API; read-only
 src/search-core.ts         scoring, CSV parsing (pure)
 src/evaluate.ts            one question → result
