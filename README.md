@@ -54,3 +54,7 @@ Edit `harness/datasets/search-eval.csv`, then run `./search-test sync-dataset`.
 
 - [harness/README.md](harness/README.md): all flags, the config, and how UI-started runs work.
 - [langfuse/README.md](langfuse/README.md): stopping, resetting and upgrading Langfuse.
+
+## Licence
+
+Apache License 2.0: [LICENSE](LICENSE) and [NOTICE](NOTICE).
