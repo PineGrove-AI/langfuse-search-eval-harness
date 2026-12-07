@@ -58,3 +58,6 @@ Edit `harness/datasets/search-eval.csv`, then run `./search-test sync-dataset`.
 ## Licence
 
 Apache License 2.0: [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+The image is published on a tag such as `v1.2.3` (`.github/workflows/image.yml`), as
+`ghcr.io/pinegrove-ai/langfuse-search-eval-harness`.
