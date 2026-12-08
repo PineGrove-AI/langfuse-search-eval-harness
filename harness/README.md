@@ -6,7 +6,7 @@ For each question, the harness sends `POST {"query": "..."}` to the service's se
 
 It is read-only. Before each run it also reads the service's health endpoint, which says what is running (version, prompt hash, model, search settings), and records that on the run.
 
-Run it from the project root with `./search-test <command>` (`.\search-test.ps1` on Windows). That runs the CLI in a container and rebuilds it first, so changes in this folder always take effect.
+Run it from the project root with `./search-eval <command>` (`.\search-eval.ps1` on Windows). That runs the CLI in a container and rebuilds it first, so changes in this folder always take effect.
 
 ## Configuration
 
@@ -19,25 +19,29 @@ Run it from the project root with `./search-test <command>` (`.\search-test.ps1`
 - `../config.json`: shared defaults.
   - `run`: the pass criterion (`topN`) and `concurrency`.
   - `langfuse`: the addresses (`url` for the harness, `publicUrl` for links) and the bundled Langfuse's fixed key pair.
-- `datasets/search-eval.csv`: the questions, as `id,question,expected_1,expected_2,expected_3`. A question passes when any expected code is in the top N.
+- `datasets/*.csv`: the questions, as `id,question,expected_1,expected_2,expected_3`. Each file is a dataset named after it. A question passes when any expected code is in the top N.
 
 ## Commands
 
 ### `sync-dataset`
 
 ```bash
-./search-test sync-dataset
+./search-eval sync-dataset
 ```
 
-Makes the Langfuse dataset `search-eval` match the CSV. The CSV is the source of truth: changed rows are updated, new rows added, and removed rows archived (they drop out of new runs but stay in old runs' history). Edits made in the Langfuse UI are overwritten. Run it after every change to the CSV.
+Makes a Langfuse dataset match each CSV file in `datasets/`, named after the file: `search-eval.csv` becomes
+`search-eval`. The CSV is the source of truth: changed rows are updated, new rows added, and removed rows archived (they
+drop out of new runs but stay in old runs' history). Edits made in the Langfuse UI are overwritten. Run it after every
+change to a CSV.
 
-`--csv <path>` and `--dataset <name>` pick another file or dataset. The container sees only `harness/datasets/`, so put other CSVs there and pass `--csv datasets/<file>`.
+`--csv <path>` syncs only that file, as a dataset named after it, or `--dataset <name>`. The container sees only
+`harness/datasets/`, so the file must be there: `--csv datasets/<file>`.
 
 ### `run`
 
 ```bash
-./search-test run --questions 10 --sample     # quick check
-./search-test run                              # full dataset
+./search-eval run --questions 10 --sample     # quick check
+./search-eval run                              # full dataset
 ```
 
 Runs the dataset, records it in Langfuse, and prints a report with the run name and its Langfuse link.
@@ -48,7 +52,7 @@ Runs the dataset, records it in Langfuse, and prints a report with the run name 
 | `--top N` | Pass criterion: an expected code in the top N (default from `config.json`). |
 | `--concurrency N` | Questions in parallel. Keep it modest: every call hits the live service. |
 | `--run-name X`, `--description X` | Label the run. The default name is `<SEARCH_API_NAME>-<service version>-<timestamp>`. |
-| `--dataset X` | Run another Langfuse dataset. |
+| `--dataset X` | Run another dataset (default `search-eval`). |
 
 Each question prints like this:
 

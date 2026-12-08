@@ -4,9 +4,8 @@
  * for runs started from the Langfuse UI.
  */
 
-import { resolve } from "node:path";
 import { startActiveObservation } from "@langfuse/tracing";
-import { ROOT, getArg, hasFlag } from "../args.ts";
+import { getArg, hasFlag } from "../args.ts";
 import { createClient, type Client } from "../client.ts";
 import { loadConfig, type Config } from "../config.ts";
 import { evaluateQuestion, type RowResult, type SearchWrapper } from "../evaluate.ts";
@@ -21,7 +20,7 @@ import {
 import { printHeader, printTextResults } from "../report.ts";
 import { sampleRows, type EvalRow } from "../search-core.ts";
 
-export const DEFAULT_CSV = resolve(ROOT, "datasets/search-eval.csv");
+/** The dataset run uses without --dataset: the one sync-dataset makes from datasets/search-eval.csv. */
 export const DEFAULT_DATASET = "search-eval";
 
 export type ItemInput = { question: string };

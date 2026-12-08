@@ -19,10 +19,10 @@ const commands: Record<string, () => Promise<Command>> = {
 function usage() {
   console.error("Usage: pnpm h <command> [options]\n");
   console.error("Commands:");
-  console.error("  sync-dataset [--csv datasets/search-eval.csv] [--dataset search-eval]");
-  console.error("      Make the Langfuse dataset match the CSV.");
-  console.error("  run [--questions N --sample] [--top N] [--concurrency N] [--run-name X] [--description X]");
-  console.error("      Ask the search service every question and record the run in Langfuse.");
+  console.error("  sync-dataset [--csv <file> [--dataset <name>]]");
+  console.error("      Make Langfuse datasets match the CSV files: each one in datasets/, named after the file.");
+  console.error("  run [--dataset search-eval] [--questions N --sample] [--top N] [--concurrency N] [--run-name X] [--description X]");
+  console.error("      Ask the search service every question in a dataset and record the run in Langfuse.");
   console.error("  serve [--port 8787] [--host 127.0.0.1]");
   console.error("      Webhook for starting runs from the Langfuse UI.");
 }

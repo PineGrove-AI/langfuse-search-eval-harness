@@ -22,7 +22,7 @@ docker compose down -v                                # stop and DELETE all data
 
 The UI is at http://localhost:3100. The login is `admin@example.com` / `ai-search-tests`. To use other ports, set `LANGFUSE_PORT` and `MINIO_PORT` in your shell before `docker compose up -d`, and update `langfuse.publicUrl` in `config.json` to match.
 
-After `down -v`, the next `up` re-creates the org, project, keys and login, so the harness keeps working. Run `./search-test sync-dataset` again to restore the questions. Old runs are gone.
+After `down -v`, the next `up` re-creates the org, project, keys and login, so the harness keeps working. Run `./search-eval sync-dataset` again to restore the questions. Old runs are gone.
 
 ## Where things are in the UI
 

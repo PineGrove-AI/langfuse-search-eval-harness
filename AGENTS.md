@@ -1,18 +1,18 @@
 # Agent guide
 
-You run tests against the AI search service with `./search-test`, and report the results. See `harness/README.md` for all flags.
+You run tests against the AI search service with `./search-eval`, and report the results. See `harness/README.md` for all flags.
 
 ## Rules
 
-- Only use `./search-test`. Don't start, stop or reset Langfuse, and never run `docker compose down`. If Langfuse isn't reachable, tell the person and stop.
+- Only use `./search-eval`. Don't start, stop or reset Langfuse, and never run `docker compose down`. If Langfuse isn't reachable, tell the person and stop.
 - Don't edit `.env` or `config.json`. Pass settings as flags instead.
-- Only edit `harness/datasets/search-eval.csv` when asked, then run `./search-test sync-dataset`.
+- Only edit or add the CSV files in `harness/datasets/` when asked, then run `./search-eval sync-dataset`.
 
 ## Run tests
 
 ```bash
-./search-test run --questions 10 --sample   # quick check
-./search-test run                            # all questions
+./search-eval run --questions 10 --sample   # quick check
+./search-eval run                            # all questions
 ```
 
 Always use `--sample` with `--questions`. Include the run name and Langfuse link when you report results.

@@ -3,7 +3,7 @@
 #   harness/   the test CLI, plus its webhook server for runs started from the UI
 #
 #   docker compose up -d     starts Langfuse and harness-serve
-#   ./search-test <command>  runs the CLI in a one-off container
+#   ./search-eval <command>  runs the CLI in a one-off container
 #
 # The search service and its login are in .env; shared defaults in config.json.
 name: ai-search-test-harness
@@ -23,7 +23,7 @@ x-harness: &harness
     - ./harness/datasets:/app/datasets:ro
 
 services:
-  # One-off CLI runs; not started by `up` (see ./search-test).
+  # One-off CLI runs; not started by `up` (see ./search-eval).
   harness:
     <<: *harness
     profiles: [cli]

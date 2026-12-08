@@ -15,9 +15,9 @@ Requires Docker.
 
 1. Copy `.env.example` to `.env` and set `SEARCH_API_URL` to the service you want to test. If it has a login, fill in `SEARCH_API_USER` and `SEARCH_API_PASSWORD`.
 2. Run `docker compose up -d`, which spins up Langfuse at <http://localhost:3100>; log in as `admin@example.com` / `ai-search-tests`.
-3. (Optional) Run `./search-test sync-dataset` to load initial test questions (CSV in this repo) into Langfuse.
+3. (Optional) Run `./search-eval sync-dataset` to load the questions in `harness/datasets/` into Langfuse.
 
-On Windows, use `.\search-test.ps1` instead of `./search-test`.
+On Windows, use `.\search-eval.ps1` instead of `./search-eval`.
 
 ## Run tests
 
@@ -31,8 +31,8 @@ This allows a langfuse experiment to run a test, using the operations provided b
 ### Test runs from CLI
 
 ```bash
-./search-test run --questions 10 --sample   # quick check
-./search-test run                            # all questions
+./search-eval run --questions 10 --sample   # quick check
+./search-eval run                            # all questions
 ```
 
 Each run prints a report and a link to it in Langfuse. To compare runs, open **Evaluation → Experiments** in Langfuse and select several. Each run records which version of the service it tested.
@@ -44,11 +44,16 @@ Each run prints a report and a link to it in Langfuse. To compare runs, open **E
 
 The local Langfuse has a fixed login and keys. It only listens on this machine, so they aren't secrets.
 
-`./search-test` picks up changes on its own. For the webhook server, run `docker compose up -d --force-recreate harness-serve`.
+`./search-eval` picks up changes on its own. For the webhook server, run `docker compose up -d --force-recreate harness-serve`.
 
-## Change the questions
+## Questions
 
-Edit `harness/datasets/search-eval.csv`, then run `./search-test sync-dataset`.
+Each CSV file in `harness/datasets/` is a set of questions, and `./search-eval sync-dataset` makes each one a Langfuse
+dataset named after the file: `odense.csv` becomes the dataset `odense`. Run it again after changing a file.
+`./search-eval run` uses `search-eval` unless you pass `--dataset <name>`.
+
+`search-eval.csv` holds our questions for Statistics Denmark's tables, in Danish. Replace it, or add your own files
+next to it. The format is in [harness/README.md](harness/README.md).
 
 ## More
 
@@ -60,5 +65,5 @@ Edit `harness/datasets/search-eval.csv`, then run `./search-test sync-dataset`.
 Apache License 2.0: [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 The image is published on a tag such as `v1.2.3` (`.github/workflows/image.yml`), as
-`ghcr.io/pinegrove-ai/langfuse-search-eval-harness`. It has no questions: mount a folder with `search-eval.csv` at
+`ghcr.io/pinegrove-ai/langfuse-search-eval-harness`. It has no questions: mount a folder with your CSV files at
 `/app/datasets`, as `docker-compose.yaml` does.
