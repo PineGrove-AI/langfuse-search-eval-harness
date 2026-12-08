@@ -55,6 +55,41 @@ dataset named after the file: `odense.csv` becomes the dataset `odense`. Run it 
 `search-eval.csv` holds our questions for Statistics Denmark's tables, in Danish. Replace it, or add your own files
 next to it. The format is in [harness/README.md](harness/README.md).
 
+## Testing a PxWeb AI Search install
+
+[PxWeb AI Search](https://github.com/PineGrove-AI/pxweb-ai-search) has no test harness of its own. It can answer this
+one at `/search-api/search` on PxWeb's address, so the setup above is all it takes:
+
+1. Turn the route on in the install: set `SEARCH_TEST_ROUTES=true` in its `.env`, then run its setup again, or
+   `docker compose up -d search-api` in its folder. It is off by default, and then answers 404.
+2. Put this in `.env` here:
+   ```bash
+   SEARCH_API_URL=http://host.docker.internal:8080/search-api/search
+   SEARCH_API_HEALTH_URL=http://host.docker.internal:8080/search-api/health
+   SEARCH_API_NAME=pxweb-ai-search
+   ```
+   `host.docker.internal:8080` is an install on this machine with PxWeb at <http://localhost:8080>; use your own port
+   if you changed it (`WEB_PORT` in the install's `.env`). The run names start with `SEARCH_API_NAME`, so give each
+   install its own if you test more than one.
+3. Start Langfuse, load the questions and run them (`.\search-eval.ps1` on Windows):
+   ```bash
+   docker compose up -d
+   ./search-eval sync-dataset
+   ./search-eval run --questions 10 --sample
+   ```
+   `search-eval.csv` holds the questions for Statistics Denmark's tables; put your own in `harness/datasets/`
+   ([Questions](#questions)). Every question calls the install's models, so a full run costs a little.
+4. When you're done testing, turn the route off again: remove `SEARCH_TEST_ROUTES=true` and run
+   `docker compose up -d search-api` in the install's folder.
+
+Even when it's on, the install only answers the route on its own machine and internal network (private addresses such
+as `10.x`, `172.16-31.x` and `192.168.x`), and refuses everyone else with 403: PxWeb's own AI search limits and caches
+each visitor's searches, and this route skips that. So run the harness on the install's machine, or on a machine on
+the same internal network with the install's internal address, such as `http://10.0.0.5:8080/search-api/search`.
+
+On Linux with Docker Engine rather than Docker Desktop, a container can't reach an install that only listens on
+127.0.0.1: set `WEB_BIND` in the install's `.env` to the server's internal address, and use that address here.
+
 ## More
 
 - [harness/README.md](harness/README.md): all flags, the config, and how UI-started runs work.
