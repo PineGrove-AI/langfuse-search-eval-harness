@@ -39,11 +39,14 @@ export async function initLangfuse(): Promise<LangfuseHandle> {
     );
   }
 
-  const processor = new LangfuseSpanProcessor({ publicKey, secretKey, baseUrl });
+  // The SDK's 5 s default drops spans and score batches on a busy or slow
+  // Langfuse. LANGFUSE_TIMEOUT (seconds) still overrides this.
+  const timeout = process.env.LANGFUSE_TIMEOUT ? undefined : 30;
+  const processor = new LangfuseSpanProcessor({ publicKey, secretKey, baseUrl, timeout });
   const sdk = new NodeSDK({ spanProcessors: [processor] });
   sdk.start();
 
-  const client = new LangfuseClient({ publicKey, secretKey, baseUrl });
+  const client = new LangfuseClient({ publicKey, secretKey, baseUrl, timeout });
 
   // Spans go out through the OTel processor, scores through the client's own
   // batch queue; both must be flushed or the tail of a run is silently lost.

@@ -87,6 +87,10 @@ export async function executeRun(
   process.stderr.write(`Running as "${runName}"...\n`);
   const byItem = new Map<string, RowResult>();
   let done = 0;
+  // Langfuse can fail during or after the run, for example a slow one timing
+  // out on the final flush. The results are kept here regardless, so they are
+  // printed first and the Langfuse error is reported after them.
+  let langfuseError: unknown;
   const result = await lf.client.experiment.run({
     name: cfg.dataset,
     runName,
@@ -126,16 +130,31 @@ export async function executeRun(
     },
     evaluators: itemEvaluators(cfg.topN),
     runEvaluators: runEvaluators(),
+  }).catch((err) => {
+    langfuseError = err;
+    return undefined;
   });
   process.stderr.write("\n");
-  await lf.flush();
+  await lf.flush().catch((err) => {
+    langfuseError ??= err;
+  });
 
   const results = items
     .map((item) => byItem.get((item.input as ItemInput).question))
     .filter((r): r is RowResult => !!r);
-  printTextResults(results);
-  const url = result.experimentUrl && lf.link(result.experimentUrl);
+  if (results.length || !langfuseError) printTextResults(results);
+  const url = result?.experimentUrl && lf.link(result.experimentUrl);
   console.log(`  langfuse run: ${runName}${url ? `\n  url: ${url}` : ""}`);
+  if (langfuseError) {
+    const message = langfuseError instanceof Error ? langfuseError.message : String(langfuseError);
+    throw new Error(
+      `Langfuse failed: ${message}. ` +
+        (results.length
+          ? `The results above are kept (${results.length} of ${items.length} questions), but run "${runName}" in Langfuse may lack traces or scores.`
+          : "No results to show."),
+      { cause: langfuseError }
+    );
+  }
   return { runName, url, results };
 }
 
@@ -154,7 +173,10 @@ export async function run() {
       runName: getArg("run-name"),
       description: getArg("description"),
     });
-  } finally {
-    await lf.shutdown();
+  } catch (err) {
+    // Report the run's own error, not a second one from shutting down a Langfuse that already failed.
+    await lf.shutdown().catch(() => {});
+    throw err;
   }
+  await lf.shutdown();
 }
