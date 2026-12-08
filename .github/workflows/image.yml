@@ -1,5 +1,6 @@
 # Publishes the harness image on a tag such as v1.2.3, as ghcr.io/pinegrove-ai/langfuse-search-eval-harness:<tag>
-# and :<commit>, for linux/amd64 and linux/arm64. The image holds the evaluation questions in harness/datasets.
+# and :<commit>, for linux/amd64 and linux/arm64. The image has no questions: mount a folder with
+# search-eval.csv at /app/datasets.
 #
 # A new package is private: check it, then make it public. A public package can't be made private again. Never
 # move or reuse a tag.

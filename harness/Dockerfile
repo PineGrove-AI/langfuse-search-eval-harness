@@ -5,6 +5,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY tsconfig.json ./
 COPY src ./src
-COPY datasets ./datasets
+# No questions in the image: they are mounted at /app/datasets (docker-compose.yaml).
+RUN mkdir datasets
 USER node
 ENTRYPOINT ["node_modules/.bin/tsx", "src/cli.ts"]
