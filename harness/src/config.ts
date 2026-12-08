@@ -1,8 +1,9 @@
 /**
  * The search service under test and its login, from `.env`, plus shared
- * defaults from the repository's root `config.json` (run settings, the
+ * settings from the repository's root `config.json` (run settings, the
  * Langfuse connection). Compose passes `.env` to the container and mounts
- * `config.json` at `/config.json`.
+ * `config.json` at `/config.json`. Without a config.json, the defaults below
+ * apply, and the Langfuse keys must come from the environment.
  */
 
 import { readFileSync } from "node:fs";
@@ -29,14 +30,26 @@ type ConfigFile = {
   langfuse: { url: string; publicUrl?: string; publicKey?: string; secretKey?: string };
 };
 
+/** What applies without a config.json, or for anything it leaves out: a Langfuse on the Docker host. */
+export const DEFAULTS: ConfigFile = {
+  run: { topN: 3, concurrency: 3 },
+  langfuse: { url: "http://host.docker.internal:3100", publicUrl: "http://localhost:3100" },
+};
+
 const CONFIG_PATH = resolve(ROOT, "..", "config.json");
 
 function readConfigFile(): ConfigFile {
+  let file: Partial<ConfigFile>;
   try {
-    return JSON.parse(readFileSync(CONFIG_PATH, "utf-8")) as ConfigFile;
+    file = JSON.parse(readFileSync(CONFIG_PATH, "utf-8")) as Partial<ConfigFile>;
   } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return DEFAULTS;
     throw new Error(`Could not read ${CONFIG_PATH}: ${err instanceof Error ? err.message : err}`);
   }
+  const langfuse = { ...DEFAULTS.langfuse, ...file.langfuse };
+  // A config.json with its own url but no publicUrl means links go to that url, not to the default's.
+  if (file.langfuse?.url && !file.langfuse.publicUrl) delete langfuse.publicUrl;
+  return { run: { ...DEFAULTS.run, ...file.run }, langfuse };
 }
 
 /** The service under test, with its login, from SEARCH_API_* in the environment (or .env). */
@@ -58,8 +71,8 @@ export function loadConfig(): Config {
     searchUrl,
     healthUrl: env.SEARCH_API_HEALTH_URL || undefined,
     login: user && password ? { user, password } : undefined,
-    topN: run?.topN ?? 3,
-    concurrency: run?.concurrency ?? 3,
+    topN: run.topN,
+    concurrency: run.concurrency,
   };
 }
 
@@ -69,7 +82,8 @@ export function loadConfig(): Config {
  * Langfuse's keys are fixed (langfuse/docker-compose.local.yml), so they live
  * in config.json. LANGFUSE_BASE_URL, LANGFUSE_PUBLIC_URL, LANGFUSE_PUBLIC_KEY
  * and LANGFUSE_SECRET_KEY in the environment (or .env) override them: for
- * running outside Docker, or for another Langfuse such as Langfuse Cloud.
+ * running outside Docker, for another Langfuse such as Langfuse Cloud, or for
+ * the keys when there is no config.json.
  */
 export function langfuseConnection(): { url: string; publicUrl: string; publicKey: string; secretKey: string } {
   const { langfuse } = readConfigFile();
@@ -78,6 +92,10 @@ export function langfuseConnection(): { url: string; publicUrl: string; publicKe
   const url = trim(env.LANGFUSE_BASE_URL || langfuse.url);
   const publicKey = env.LANGFUSE_PUBLIC_KEY || langfuse.publicKey;
   const secretKey = env.LANGFUSE_SECRET_KEY || langfuse.secretKey;
-  if (!publicKey || !secretKey) throw new Error("config.json is missing langfuse.publicKey or langfuse.secretKey");
-  return { url, publicUrl: trim(env.LANGFUSE_PUBLIC_URL || langfuse.publicUrl || url), publicKey, secretKey };
+  if (!publicKey || !secretKey) {
+    throw new Error("No Langfuse keys: set LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY, or langfuse.publicKey and langfuse.secretKey in config.json");
+  }
+  // Another Langfuse in LANGFUSE_BASE_URL: links go there too, unless LANGFUSE_PUBLIC_URL says otherwise.
+  const publicUrl = env.LANGFUSE_PUBLIC_URL || (env.LANGFUSE_BASE_URL ? url : langfuse.publicUrl || url);
+  return { url, publicUrl: trim(publicUrl), publicKey, secretKey };
 }

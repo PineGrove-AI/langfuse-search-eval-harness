@@ -16,9 +16,11 @@ Run it from the project root with `./search-eval <command>` (`.\search-eval.ps1`
   - `SEARCH_API_NAME` (optional): a label for run names; defaults to the URL's host.
   - `SEARCH_API_USER` and `SEARCH_API_PASSWORD` (optional): its login (HTTP basic auth).
   - To use another Langfuse (e.g. Langfuse Cloud), put its `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` here; they override `config.json`.
-- `../config.json`: shared defaults.
-  - `run`: the pass criterion (`topN`) and `concurrency`.
-  - `langfuse`: the addresses (`url` for the harness, `publicUrl` for links) and the bundled Langfuse's fixed key pair.
+- `../config.json` (optional): shared settings. Without it, or for what it leaves out, the defaults apply.
+  - `run`: the pass criterion (`topN`, default 3) and `concurrency` (default 3).
+  - `langfuse`: the addresses (`url` for the harness, default `http://host.docker.internal:3100`; `publicUrl` for links,
+    default `http://localhost:3100`) and the bundled Langfuse's fixed key pair. Without a config.json, the keys must
+    come from `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`.
 - `datasets/*.csv`: the questions, as `id,question,expected_1,expected_2,expected_3`. Each file is a dataset named after it. A question passes when any expected code is in the top N.
 
 ## Commands
