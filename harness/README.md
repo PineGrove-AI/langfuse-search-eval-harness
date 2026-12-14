@@ -2,7 +2,7 @@
 
 Asks the AI search service each eval question and records each run in Langfuse.
 
-For each question, the harness sends `POST {"query": "..."}` to the service's search endpoint. The service runs its intent agent and searches the table catalogue, then answers with the intent (`query`, `keywords`) and up to 10 tables, best first. The harness scores where the expected table code lands.
+For each question, the harness sends `POST {"query": "..."}` to the service's search endpoint. The service runs its intent agent and searches the table catalogue, then answers with the intent (`query`, `keywords`, and optionally `years`, `breakdowns` and `frequency`) and up to 10 tables, best first. The harness scores where the expected table code lands, and shows and records the whole intent.
 
 It is read-only. Before each run it also reads the service's health endpoint, which says what is running (version, prompt hash, model, search settings), and records that on the run.
 
@@ -63,6 +63,7 @@ Each question prints like this:
   question: ...
   intent_query: ...
   intent_keywords: ...
+  intent_years: 2023
   expected: PRIS01
   rank: #4
   found: (none)
@@ -70,7 +71,7 @@ Each question prints like this:
   got: PRIS02, PRIS111, PRIS113, PRIS01, ...
 ```
 
-followed by a summary: pass rate, how many expected codes landed in the top 1/3/5/10 or were absent, and latency. In Langfuse, each run also records the service's version, prompt hash, model and search settings, the harness version, and the scores `pass_rate`, `top1_share`, `absent_share`, `mrr` and `mean_ms`.
+`intent_years`, `intent_breakdowns` and `intent_frequency` only show when the service returns them. The output is followed by a summary: pass rate, how many expected codes landed in the top 1/3/5/10 or were absent, and latency. In Langfuse, each run also records the service's version, prompt hash, model and search settings, the harness version, and the scores `pass_rate`, `top1_share`, `absent_share`, `mrr` and `mean_ms`.
 
 ### `serve` (runs from the Langfuse UI)
 

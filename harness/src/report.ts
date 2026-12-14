@@ -24,8 +24,11 @@ export function printTextResults(results: RowResult[]) {
     const status = r.error ? "ERROR" : r.hits.length > 0 ? "PASS" : "FAIL";
     console.log(`[${status}] ${r.id}`);
     console.log(`  question: ${r.input}`);
-    console.log(`  intent_query: ${r.intentQuery}`);
-    console.log(`  intent_keywords: ${r.keywords.join(", ") || "(none)"}`);
+    console.log(`  intent_query: ${r.intent.query}`);
+    console.log(`  intent_keywords: ${r.intent.keywords.join(", ") || "(none)"}`);
+    if (r.intent.years) console.log(`  intent_years: ${r.intent.years.join(", ") || "(none)"}`);
+    if (r.intent.breakdowns) console.log(`  intent_breakdowns: ${r.intent.breakdowns.join(", ") || "(none)"}`);
+    if (r.intent.frequency !== undefined) console.log(`  intent_frequency: ${r.intent.frequency ?? "(none)"}`);
     console.log(`  expected: ${r.expectedCodes.join(", ")}`);
     console.log(`  rank: ${r.rank > 0 ? `#${r.rank}` : `not in the ${r.returned.length || "?"} returned`}`);
     console.log(`  found: ${r.hits.join(", ") || "(none)"}`);

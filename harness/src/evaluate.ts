@@ -1,12 +1,11 @@
-import type { Client, SearchResponse } from "./client.ts";
+import type { Client, SearchIntent, SearchResponse } from "./client.ts";
 import { parseExpectedCodes, scoreCodes, type EvalRow } from "./search-core.ts";
 
 export type RowResult = {
   id: string;
   input: string;
   expectedCodes: string[];
-  intentQuery: string;
-  keywords: string[];
+  intent: SearchIntent;
   hits: string[];
   missing: string[];
   returned: string[];
@@ -43,8 +42,7 @@ export async function evaluateQuestion(
       id: row.id,
       input: row.input,
       expectedCodes,
-      intentQuery: response.intent?.query ?? "",
-      keywords: response.intent?.keywords ?? [],
+      intent: { ...response.intent, query: response.intent?.query ?? "", keywords: response.intent?.keywords ?? [] },
       hits,
       missing: passed ? [] : expectedCodes,
       returned,
@@ -56,8 +54,7 @@ export async function evaluateQuestion(
       id: row.id,
       input: row.input,
       expectedCodes,
-      intentQuery: "",
-      keywords: [],
+      intent: { query: "", keywords: [] },
       hits: [],
       missing: expectedCodes,
       returned: [],

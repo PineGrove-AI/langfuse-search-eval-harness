@@ -121,7 +121,7 @@ export async function executeRun(
       process.stderr.write(`  [${++done}/${items.length}] ${row.id}...\r`);
       return {
         codes: r.returned,
-        intent: { query: r.intentQuery, keywords: r.keywords },
+        intent: r.intent,
         rank: r.rank,
         passed: r.hits.length > 0,
         ms: Math.round(r.ms),
