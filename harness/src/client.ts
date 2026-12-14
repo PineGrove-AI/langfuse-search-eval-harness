@@ -5,7 +5,15 @@
 
 import type { Config } from "./config.ts";
 
-export type SearchIntent = { query: string; keywords: string[] };
+/** The service's reading of the question. Only `query` and `keywords` are required; the rest is shown and recorded when the service returns it. */
+export type SearchIntent = {
+  query: string;
+  keywords: string[];
+  /** The years the question asks for figures from. */
+  years?: number[];
+  breakdowns?: string[];
+  frequency?: string | null;
+};
 export type SearchTable = { code: string; score: number; passage: string };
 /** The search service's `POST /api/search` response. */
 export type SearchResponse = { intent: SearchIntent; tables: SearchTable[] };
