@@ -60,8 +60,9 @@ next to it. The format is in [harness/README.md](harness/README.md).
 [PxWeb AI Search](https://github.com/PineGrove-AI/pxweb-ai-search) has no test harness of its own. It can answer this
 one at `/search-api/search` on PxWeb's address, so the setup above is all it takes:
 
-1. Turn the route on in the install: set `SEARCH_TEST_ROUTES=true` in its `.env`, then run its setup again, or
-   `docker compose up -d search-api` in its folder. It is off by default, and then answers 404.
+1. Turn the route on in the install's folder (`demo-stack/` in the repo, or where you unpacked its release zip): set
+   `SEARCH_TEST_ROUTES=true` in its `.env`, then run its setup again, or `docker compose up -d search-api` there. It
+   is off by default, and then answers 404.
 2. Put this in `.env` here:
    ```bash
    SEARCH_API_URL=http://host.docker.internal:8080/search-api/search
@@ -79,12 +80,12 @@ one at `/search-api/search` on PxWeb's address, so the setup above is all it tak
    ```
    `search-eval.csv` holds the questions for Statistics Denmark's tables; put your own in `harness/datasets/`
    ([Questions](#questions)). Every question calls the install's models, so a full run costs a little.
-4. When you're done testing, turn the route off again: remove `SEARCH_TEST_ROUTES=true` and run
+4. When you're done testing, turn the route off again: set `SEARCH_TEST_ROUTES=false` and run
    `docker compose up -d search-api` in the install's folder.
 
 Even when it's on, the install only answers the route on its own machine and internal network (private addresses such
-as `10.x`, `172.16-31.x` and `192.168.x`), and refuses everyone else with 403: PxWeb's own AI search limits and caches
-each visitor's searches, and this route skips that. So run the harness on the install's machine, or on a machine on
+as `10.x`, `172.16-31.x` and `192.168.x`), and refuses everyone else with 403: PxWebApi limits how many AI searches
+each visitor makes, and this route skips that. So run the harness on the install's machine, or on a machine on
 the same internal network with the install's internal address, such as `http://10.0.0.5:8080/search-api/search`.
 
 On Linux with Docker Engine rather than Docker Desktop, a container can't reach an install that only listens on
