@@ -35,7 +35,6 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push
-        id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: harness
@@ -49,9 +48,3 @@ jobs:
           tags: |
             ghcr.io/pinegrove-ai/langfuse-search-eval-harness:${{ github.ref_name }}
             ghcr.io/pinegrove-ai/langfuse-search-eval-harness:${{ github.sha }}
-
-      # What pxweb-ai-search's deliver/pin-image.py needs.
-      - name: Show how to pin it
-        env:
-          DIGEST: ${{ steps.build.outputs.digest }}
-        run: echo "deliver/pin-image.py langfuse-search-eval-harness $GITHUB_REF_NAME $DIGEST $GITHUB_REPOSITORY $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
